@@ -10,6 +10,7 @@ function App() {
   const [incidents, setIncidents] = useState([]);
   const [statusFilter, setStatusFilter] = useState('All');
   const [severityFilter, setSeverityFilter] = useState('All');
+  const [titleSearch, setTitleSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState('');
 
@@ -57,6 +58,10 @@ function App() {
     }
   };
 
+  const filteredIncidents = incidents.filter((incident) =>
+    incident.title.toLowerCase().includes(titleSearch.trim().toLowerCase())
+  );
+
   return (
     <div className="container">
       <header className="app-header">
@@ -91,6 +96,17 @@ function App() {
                 <option value="Critical">Critical</option>
               </select>
             </div>
+
+            <div>
+              <label htmlFor="title-search">Search by title: </label>
+              <input
+                id="title-search"
+                type="search"
+                placeholder="Search incident titles"
+                value={titleSearch}
+                onChange={(e) => setTitleSearch(e.target.value)}
+              />
+            </div>
           </div>
 
           {apiError && <div className="error-banner">{apiError}</div>}
@@ -99,7 +115,7 @@ function App() {
             <p className="loading-text">Loading incidents...</p>
           ) : (
             <IncidentList
-              incidents={incidents}
+              incidents={filteredIncidents}
               onStatusChange={handleStatusChange}
               onDelete={handleDelete}
             />
