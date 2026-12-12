@@ -1,0 +1,30 @@
+@baseUrl = http://localhost:5000/api/incidents
+
+### Empty title should be rejected with 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Test incident with an empty title",
+  "severity": "High"
+}
+
+### Validly formatted but nonexistent MongoDB ID should return 404 on update
+PATCH {{baseUrl}}/000000000000000000000000
+Content-Type: application/json
+
+{
+  "status": "In Progress"
+}
+
+### Validly formatted but nonexistent MongoDB ID should return 404 on delete
+DELETE {{baseUrl}}/000000000000000000000000
+
+### Malformed MongoDB ID should return 400 on update
+PATCH {{baseUrl}}/not-a-valid-object-id
+Content-Type: application/json
+
+{
+  "status": "In Progress"
+}

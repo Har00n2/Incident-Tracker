@@ -124,6 +124,29 @@ input, select, textarea {
   min-width: 150px;
 }
 
+.incident-summary {
+  display: flex;
+  justify-content: space-around;
+  gap: 1rem;
+  text-align: center;
+}
+
+.incident-summary > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-count {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.summary-label {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
 .incident-header {
   display: flex;
   justify-content: space-between;

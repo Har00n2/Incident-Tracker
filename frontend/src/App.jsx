@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import IncidentForm from './components/IncidentForm';
 import IncidentList from './components/IncidentList';
+import IncidentSummary from './components/IncidentSummary';
 import './App.css';
 
 const API_URL = 'http://localhost:5000/api/incidents';
@@ -58,9 +59,12 @@ function App() {
     }
   };
 
-  const filteredIncidents = incidents.filter((incident) =>
-    incident.title.toLowerCase().includes(titleSearch.trim().toLowerCase())
-  );
+  const filteredIncidents = incidents.filter((incident) => {
+    const matchesStatus = statusFilter === 'All' || incident.status === statusFilter;
+    const matchesSeverity = severityFilter === 'All' || incident.severity === severityFilter;
+    const matchesTitle = incident.title.toLowerCase().includes(titleSearch.trim().toLowerCase());
+    return matchesStatus && matchesSeverity && matchesTitle;
+  });
 
   return (
     <div className="container">
@@ -108,6 +112,8 @@ function App() {
               />
             </div>
           </div>
+
+          <IncidentSummary incidents={incidents} />
 
           {apiError && <div className="error-banner">{apiError}</div>}
 
