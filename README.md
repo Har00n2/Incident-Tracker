@@ -64,7 +64,7 @@ Incident-Tracker/
 
 ### 1. Clone the Repository
 ```bash
-git clone [https://github.com/Har00n2/Incident-Tracker.git](https://github.com/Har00n2/Incident-Tracker.git)
+git clone https://github.com/Har00n2/Incident-Tracker.git
 cd Incident-Tracker
 ```
 
