@@ -1,122 +1,113 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import IncidentForm from './components/IncidentForm';
+import IncidentList from './components/IncidentList';
+import './App.css';
+
+const API_URL = 'http://localhost:5000/api/incidents';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [incidents, setIncidents] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [severityFilter, setSeverityFilter] = useState('All');
+  const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState('');
+
+  const fetchIncidents = async () => {
+    setLoading(true);
+    setApiError('');
+    try {
+      const response = await axios.get(API_URL, {
+        params: { status: statusFilter, severity: severityFilter },
+      });
+      setIncidents(response.data);
+    } catch (err) {
+      setApiError('Could not connect to backend server. Make sure Express is running on port 5000.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchIncidents();
+  }, [statusFilter, severityFilter]);
+
+  const handleCreateIncident = async (incidentData) => {
+    const response = await axios.post(API_URL, incidentData);
+    setIncidents([response.data, ...incidents]);
+  };
+
+  const handleStatusChange = async (id, newStatus) => {
+    try {
+      const response = await axios.patch(`${API_URL}/${id}`, { status: newStatus });
+      setIncidents(
+        incidents.map((item) => (item._id === id ? response.data : item))
+      );
+    } catch (err) {
+      alert('Failed to update status.');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/${id}`);
+      setIncidents(incidents.filter((item) => item._id !== id));
+    } catch (err) {
+      alert('Failed to delete incident.');
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="container">
+      <header className="app-header">
+        <h1>Incident Tracker</h1>
+        <p>Log, prioritize, and track operational & security incidents</p>
+      </header>
 
-      <div className="ticks"></div>
+      <main className="main-grid">
+        <aside>
+          <IncidentForm onIncidentCreated={handleCreateIncident} />
+        </aside>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section>
+          <div className="filter-bar card">
+            <div>
+              <label>Filter Status: </label>
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <option value="All">All Statuses</option>
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            <div>
+              <label>Filter Severity: </label>
+              <select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)}>
+                <option value="All">All Severities</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+
+          {apiError && <div className="error-banner">{apiError}</div>}
+
+          {loading ? (
+            <p className="loading-text">Loading incidents...</p>
+          ) : (
+            <IncidentList
+              incidents={incidents}
+              onStatusChange={handleStatusChange}
+              onDelete={handleDelete}
+            />
+          )}
+        </section>
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;

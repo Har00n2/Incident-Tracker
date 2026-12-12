@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Incident = require('../models/Incident');
 
-// GET all incidents (supports optional ?status= or ?severity= filters)
+//gets all incidents
 router.get('/', async (req, res) => {
   try {
     const filter = {};
@@ -20,10 +20,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST create a new incident
+//creates a new incident
 router.post('/', async (req, res) => {
   try {
-    const { title, description, severity, source } = req.body;
+    const { title, description, severity} = req.body;
 
     if (!title || !description) {
       return res.status(400).json({ message: 'Title and description are required.' });
@@ -33,7 +33,6 @@ router.post('/', async (req, res) => {
       title,
       description,
       severity: severity || 'Medium',
-      source: source || 'Manual Entry',
     });
 
     res.status(201).json(newIncident);
@@ -45,7 +44,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PATCH update incident status
+//updates an incident
 router.patch('/:id', async (req, res) => {
   try {
     const { status } = req.body;
@@ -71,7 +70,7 @@ router.patch('/:id', async (req, res) => {
   }
 });
 
-// DELETE remove an incident
+//deletes an incident
 router.delete('/:id', async (req, res) => {
   try {
     const deletedIncident = await Incident.findByIdAndDelete(req.params.id);
