@@ -109,7 +109,9 @@ Open `http://localhost:5173` in your browser to use the application.
 
 ## Screenshots & Demonstration
 
+<img width="1917" height="971" alt="Screenshot 2026-12-12 154939" src="https://github.com/user-attachments/assets/597f5b31-6d3a-499b-b481-04dde6548159" />
 
+<img width="1917" height="978" alt="Screenshot 2026-12-12 155230" src="https://github.com/user-attachments/assets/14ba02e9-58de-4606-97ce-add8bda2b7b1" />
 
 ---
 
